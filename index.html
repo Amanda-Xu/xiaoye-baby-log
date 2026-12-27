@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F2" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小野" />
+  <title>小野 · 新生儿日常记录</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="baby-badge" id="btn-go-profile" role="button" tabindex="0" aria-label="编辑宝宝信息">
+        <div class="baby-avatar" aria-hidden="true">🌱</div>
+        <div class="baby-meta">
+          <div class="baby-name" id="header-baby-name">小野</div>
+          <div class="baby-age" id="header-baby-age">点击设置出生日期</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="desktop-clock-mini" id="header-clock"></div>
+        <button class="icon-pill-btn" id="btn-theme-toggle" type="button" aria-label="切换深色护眼模式" title="切换深色护眼模式（夜间看屏幕不刺眼）">
+          <span class="theme-icon" id="theme-icon">🌙</span>
+          <span class="theme-label" id="theme-label">暗色</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Active Timer Banner -->
+    <div class="live-banner hidden" id="live-banner">
+      <div class="live-banner-left">
+        <span class="live-dot"></span>
+        <div>
+          <div class="live-title" id="live-banner-title">正在记录</div>
+          <div class="live-time" id="live-banner-time">00:00</div>
+        </div>
+      </div>
+      <div class="live-banner-actions" id="live-banner-actions"></div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- TAB 1: TODAY / DASHBOARD -->
+      <section class="tab-view active" id="view-today">
+        <!-- Date Selector (Mobile top / Tablet right top) -->
+        <div class="dashboard-layout">
+          <!-- LEFT COLUMN (iPad Landscape: Photo + Big Red/Green Supplement Cards) -->
+          <aside class="dashboard-left">
+            <!-- Baby Photo Card (shown prominently on tablet, compact/toggleable on mobile) -->
+            <div class="photo-card" id="baby-photo-card" role="button" tabindex="0" aria-label="轻触切换宝宝照片">
+              <img class="photo-img hidden" id="baby-photo-img" alt="宝宝照片" />
+              <div class="photo-placeholder" id="baby-photo-placeholder">
+                <div class="photo-placeholder-emoji">👶</div>
+                <div class="photo-placeholder-text">点击上传宝宝照片</div>
+                <div class="photo-placeholder-sub">支持多张轻触切换</div>
+              </div>
+              <div class="photo-overlay">
+                <div class="photo-overlay-name" id="photo-baby-name">✨ 小野</div>
+                <div class="photo-overlay-age" id="photo-baby-age">点击设置出生日期</div>
+              </div>
+              <div class="photo-dots" id="photo-dots"></div>
+              <button class="photo-upload-fab" id="btn-quick-upload-photo" type="button" title="添加照片">📷</button>
+            </div>
+
+            <!-- Big High-Contrast Red/Green Supplement Cards -->
+            <div class="supp-board" id="supp-board"></div>
+          </aside>
+
+          <!-- RIGHT COLUMN (Clock + Hero Feeding + Progress + Pills + Poop/Sleep + Quick Actions + Timeline) -->
+          <div class="dashboard-right">
+            <!-- Tablet Big Clock + Date Bar -->
+            <div class="date-clock-bar">
+              <div class="board-clock-wrap">
+                <div class="board-clock" id="board-clock">00:00</div>
+                <div class="board-weekday" id="board-weekday"></div>
+              </div>
+              <div class="date-bar">
+                <button class="date-nav-btn" id="btn-prev-day" type="button" aria-label="前一天">‹</button>
+                <div class="date-center">
+                  <span class="date-text" id="current-date-label">今天</span>
+                  <button class="back-today-btn hidden" id="btn-back-today" type="button">回今天</button>
+                </div>
+                <button class="date-nav-btn" id="btn-next-day" type="button" aria-label="后一天">›</button>
+              </div>
+            </div>
+
+            <!-- Hero Feeding Card (Inspired by iPad Dashboard) -->
+            <div class="card hero-feed-card">
+              <div class="hero-feed-header">
+                <span class="section-title">🍼 今日喂养总计</span>
+                <span class="feed-interval-badge" id="feed-interval-badge">间隔 3 小时</span>
+              </div>
+
+              <div class="hero-feed-stats">
+                <div class="hero-stat-left">
+                  <span class="hero-big-count" id="hero-feed-count">0</span>
+                  <span class="hero-big-unit">次</span>
+                </div>
+                <div class="hero-stat-right">
+                  <div class="hero-big-ml" id="hero-feed-ml">0 ml</div>
+                  <div class="hero-feed-sub" id="hero-feed-sub">暂无亲喂</div>
+                </div>
+              </div>
+
+              <!-- Elapsed Time Progress Bar -->
+              <div class="elapsed-box">
+                <div class="elapsed-row">
+                  <span class="elapsed-label" id="elapsed-label">距上次喂养</span>
+                  <span class="elapsed-val" id="elapsed-val">暂无记录</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="feed-progress-fill" style="width:0%"></div>
+                </div>
+              </div>
+
+              <!-- Horizontal Time-Pill Chips -->
+              <div class="feed-pills-section">
+                <div class="feed-pills-label">今日喂奶时间轴（点击可改）</div>
+                <div class="feed-pills-row" id="feed-pills-row"></div>
+              </div>
+            </div>
+
+            <!-- One-Tap Fast Action Row (Zero Modal for Routine Logging) -->
+            <div class="instant-action-bar">
+              <button class="instant-btn instant-feed" id="btn-instant-feed" type="button">
+                <span id="instant-feed-label">+ 速记 90ml</span>
+              </button>
+              <button class="instant-btn instant-poop" id="btn-instant-poop" type="button">+ 速记大便</button>
+              <button class="instant-btn instant-undo" id="btn-instant-undo" type="button">↩ 撤销</button>
+            </div>
+
+            <!-- Poop (with 3-day Alert) & Sleep Status Row -->
+            <div class="status-pair-grid">
+              <div class="card status-mini-card" id="poop-status-card" role="button" tabindex="0">
+                <div class="status-mini-head">
+                  <span>🧷 大小便</span>
+                  <span class="status-badge" id="poop-days-badge">暂无</span>
+                </div>
+                <div class="status-mini-main color-diaper" id="sum-diaper-main">0 尿 / 0 便</div>
+                <div class="status-mini-sub" id="poop-status-sub">点击详细记录颜色性状</div>
+              </div>
+
+              <div class="card status-mini-card" id="sleep-status-card" role="button" tabindex="0">
+                <div class="status-mini-head">
+                  <span>🌙 睡眠</span>
+                  <span class="status-badge sleep-badge" id="sleep-state-badge">清醒</span>
+                </div>
+                <div class="status-mini-main color-sleep" id="sum-sleep-main">0h 0m</div>
+                <div class="status-mini-sub" id="sum-sleep-sub">0 段睡眠 · 点此计时</div>
+              </div>
+            </div>
+
+            <!-- Detailed Logging Triggers -->
+            <div class="detail-action-row">
+              <button class="detail-btn" id="action-feed" type="button">🍼 亲喂计时 / 改奶量</button>
+              <button class="detail-btn" id="action-diaper" type="button">🧷 记尿量 / 便便颜色</button>
+              <button class="detail-btn" id="action-sleep" type="button">🌙 睡眠计时 / 补记</button>
+            </div>
+
+            <!-- Full Timeline Section -->
+            <div class="timeline-header">
+              <h2 class="section-title">当日明细</h2>
+              <div class="filter-chips" id="timeline-filters">
+                <button class="chip active" data-filter="all" type="button">全部</button>
+                <button class="chip" data-filter="feed" type="button">喂养</button>
+                <button class="chip" data-filter="diaper" type="button">大小便</button>
+                <button class="chip" data-filter="sleep" type="button">睡眠</button>
+                <button class="chip" data-filter="supp" type="button">补剂</button>
+              </div>
+            </div>
+
+            <div class="timeline-list" id="timeline-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STATS & DOCTOR SUMMARY -->
+      <section class="tab-view" id="view-stats">
+        <div class="stats-grid">
+          <div class="card doctor-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-title">就医 / 家人交接速览</h2>
+                <p class="muted-text" id="doctor-summary-date">今日数据自动汇总</p>
+              </div>
+              <button class="btn-primary btn-sm" id="btn-copy-summary" type="button">复制文字</button>
+            </div>
+            <div class="doctor-summary-box" id="doctor-summary-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="section-title">24 小时作息分布</h2>
+              <span class="muted-text" id="rhythm-date-label">今日</span>
+            </div>
+            <div class="rhythm-swimlanes" id="rhythm-bar"></div>
+            <div class="rhythm-split-summary" id="rhythm-split-summary"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="section-title">近 7 天瓶喂奶量 (ml)</h2>
+              <span class="muted-text" id="avg-milk-label">日均 0 ml</span>
+            </div>
+            <div class="bar-chart" id="chart-milk"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="section-title">近 7 天大小便次数</h2>
+              <span class="muted-text">尿布 ≥ 6 片/天为佳</span>
+            </div>
+            <div class="chart-legend-inline">
+              <span><i class="dot dot-pee"></i>小便</span>
+              <span><i class="dot dot-poop"></i>大便</span>
+            </div>
+            <div class="bar-chart" id="chart-diaper"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="section-title">近 7 天睡眠时长 (小时)</h2>
+              <span class="muted-text" id="avg-sleep-label">日均 0h</span>
+            </div>
+            <div class="bar-chart" id="chart-sleep"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WEEKLY GROWTH GUIDE -->
+      <section class="tab-view" id="view-guide">
+        <div class="card guide-hero-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title" id="guide-stage-title">第 1 周成长指南</h2>
+              <p class="muted-text" id="guide-stage-subtitle">参考新生儿常规发育节奏，每个宝宝存在个体差异</p>
+            </div>
+            <span class="status-badge" id="guide-current-badge">当前周龄</span>
+          </div>
+          <div class="week-selector" id="week-selector"></div>
+        </div>
+
+        <div class="guide-grid" id="guide-content"></div>
+
+        <div class="card guide-disclaimer">
+          💡 以上奶量与睡眠区间均为足月健康宝宝的常见参考范围，不必追求完全卡表；判断发育好坏优先看<strong>精神状态、每日湿尿布数量和体重增长曲线</strong>。如遇早产或异常情况，请遵儿科医生指导。
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS & BACKUP -->
+      <section class="tab-view" id="view-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <h2 class="section-title">宝宝档案与喂养间隔</h2>
+            <div class="form-group">
+              <label class="form-label" for="input-baby-name">宝宝昵称</label>
+              <input class="form-input" id="input-baby-name" type="text" placeholder="例如：小野" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-baby-birth">出生日期</label>
+              <input class="form-input" id="input-baby-birth" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-feed-interval">喂奶提醒间隔（小时，控制进度条）</label>
+              <select class="form-input" id="input-feed-interval">
+                <option value="2">每 2 小时</option>
+                <option value="2.5">每 2.5 小时</option>
+                <option value="3" selected>每 3 小时（常用）</option>
+                <option value="3.5">每 3.5 小时</option>
+                <option value="4">每 4 小时</option>
+              </select>
+            </div>
+            <button class="btn-primary btn-full" id="btn-save-profile" type="button">保存设置</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">宝宝照片（看板展示）</h2>
+            <p class="muted-text mb-12">最多保存 5 张本地照片，在看板上轻触照片即可切换</p>
+            <div class="photo-thumbs" id="settings-photo-thumbs"></div>
+            <button class="btn-secondary btn-full" id="btn-settings-upload-photo" type="button">📷 上传宝宝照片</button>
+            <input type="file" id="file-upload-photo" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">每日补剂清单（红绿大牌）</h2>
+            <p class="muted-text mb-12">勾选后会以醒目红/绿卡片出现在首页，一键打卡</p>
+            <div class="supp-settings-list" id="supp-settings-list"></div>
+            <div class="inline-add-row">
+              <input class="form-input" id="input-new-supp" type="text" placeholder="添加其他补剂（如：益生菌）" maxlength="16" />
+              <button class="btn-secondary" id="btn-add-supp" type="button">添加</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">数据备份与管理</h2>
+            <p class="muted-text mb-12">所有记录仅保存在当前设备的浏览器本地，建议定期导出备份。</p>
+            <div class="settings-btn-grid">
+              <button class="btn-secondary" id="btn-export-json" type="button">📤 导出备份</button>
+              <button class="btn-secondary" id="btn-import-json" type="button">📥 导入备份</button>
+              <button class="btn-secondary" id="btn-export-csv" type="button">📊 导出表格</button>
+              <button class="btn-secondary" id="btn-load-demo" type="button">✨ 1天示例</button>
+            </div>
+            <input type="file" id="file-import-json" accept="application/json,.json" class="hidden" />
+            <div class="danger-zone">
+              <button class="btn-danger-outline btn-full" id="btn-clear-all" type="button">清空所有记录</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">添加到手机 / iPad 桌面</h2>
+            <ul class="tips-list">
+              <li><strong>iPhone / iPad (Safari)</strong>：点「分享」→「添加到主屏幕」，横屏摆放旧 iPad 即变身床头带娃看板。</li>
+              <li><strong>Android (Chrome / Edge)</strong>：点右上角菜单 →「添加到主屏幕」。</li>
+              <li>支持离线使用，半夜记奶更快一步。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="today" type="button">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">看板</span>
+      </button>
+      <button class="nav-item" data-tab="stats" type="button">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">统计</span>
+      </button>
+      <button class="nav-item" data-tab="guide" type="button">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">周龄指南</span>
+      </button>
+      <button class="nav-item" data-tab="settings" type="button">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet Modal -->
+  <div class="sheet-overlay hidden" id="sheet-overlay" role="dialog" aria-modal="true">
+    <div class="sheet-panel" id="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="sheet-title">记录</h3>
+        <button class="sheet-close" id="sheet-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./app.js?v=5"></script>
+</body>
+</html>
