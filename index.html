@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -26,7 +26,10 @@
       </div>
 
       <div class="header-right">
-        <div class="desktop-clock-mini" id="header-clock"></div>
+        <button class="sync-pill-btn" id="btn-sync-status" type="button" title="家庭多人云同步状态">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-status-text">单机</span>
+        </button>
         <button class="icon-pill-btn" id="btn-theme-toggle" type="button" aria-label="切换深色护眼模式" title="切换深色护眼模式（夜间看屏幕不刺眼）">
           <span class="theme-icon" id="theme-icon">🌙</span>
           <span class="theme-label" id="theme-label">暗色</span>
@@ -258,6 +261,23 @@
       <!-- TAB 4: SETTINGS & BACKUP -->
       <section class="tab-view" id="view-settings">
         <div class="settings-grid">
+          <div class="card sync-card">
+            <div class="card-header-row">
+              <h2 class="section-title">☁️ 家庭多人实时同步</h2>
+              <span class="status-badge" id="settings-sync-badge">未开启</span>
+            </div>
+            <p class="muted-text mb-12" id="settings-sync-desc">设置一个家庭口令（4位以上字母或数字），爸妈、奶奶手机和 iPad 输入同一口令即可自动同步，无需注册账号。</p>
+            <div class="inline-add-row mb-12">
+              <input class="form-input" id="input-family-code" type="text" placeholder="输入家庭口令，如 xiaoye2026" maxlength="32" autocomplete="off" />
+              <button class="btn-primary" id="btn-connect-family" type="button">连接</button>
+            </div>
+            <div class="sync-connected-actions hidden" id="sync-connected-actions">
+              <button class="btn-secondary" id="btn-copy-invite" type="button">🔗 复制家人邀请链接</button>
+              <button class="btn-secondary" id="btn-sync-now" type="button">🔄 立即同步</button>
+              <button class="btn-danger-outline" id="btn-disconnect-family" type="button">断开同步</button>
+            </div>
+          </div>
+
           <div class="card">
             <h2 class="section-title">宝宝档案与喂养间隔</h2>
             <div class="form-group">
@@ -362,6 +382,6 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

@@ -151,6 +151,70 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.sync-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.5;
+}
+
+.sync-pill-btn.connected {
+  color: var(--diaper);
+  border-color: var(--diaper);
+  background: var(--diaper-bg);
+}
+
+.sync-pill-btn.connected .sync-dot {
+  background: var(--diaper);
+  opacity: 1;
+}
+
+.sync-pill-btn.syncing .sync-dot {
+  background: var(--feed);
+  opacity: 1;
+  animation: pulse 1s infinite;
+}
+
+.sync-pill-btn.error {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.sync-pill-btn.error .sync-dot {
+  background: var(--danger);
+  opacity: 1;
+}
+
+.sync-card {
+  border-color: var(--diaper);
+}
+
+.sync-connected-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sync-connected-actions #btn-copy-invite {
+  grid-column: 1 / -1;
+}
+
 .icon-pill-btn {
   display: inline-flex;
   align-items: center;

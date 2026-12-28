@@ -2,6 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'xiaonuanya_baby_log_v1';
+  const SUPABASE_URL = 'https://kwyqsprwgqqwipmlrdso.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vTspGUnYioEYTlvBeoVMCg_V2PzxHnq';
 
   const POOP_COLORS = [
     { id: 'golden', label: '金黄', hex: '#E4B429', warn: false },
@@ -458,6 +460,7 @@
   // ---------- Default & Persistent State ----------
   function defaultState() {
     return {
+      familyCode: '',
       profile: {
         name: '小野',
         birthDate: '',
@@ -516,6 +519,309 @@
   let selectedGuideId = null;
   let currentSheetType = null;
   let toastTimer = null;
+  let syncStatus = state.familyCode ? 'syncing' : 'local'; // 'local' | 'syncing' | 'connected' | 'error'
+  let lastSyncAt = null;
+  let syncInFlight = false;
+  let pendingWriteCount = 0;
+
+  // ---------- Supabase Cloud Family Sync ----------
+  function normalizeFamilyCode(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+  }
+
+  function sbHeaders(code, extra = {}) {
+    return {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      'x-family-code': code,
+      'Content-Type': 'application/json',
+      ...extra
+    };
+  }
+
+  function renderSyncUI() {
+    const pill = document.getElementById('btn-sync-status');
+    const txt = document.getElementById('sync-status-text');
+    if (pill && txt) {
+      pill.classList.remove('connected', 'syncing', 'error');
+      if (!state.familyCode) {
+        txt.textContent = '单机';
+      } else if (syncStatus === 'syncing') {
+        pill.classList.add('syncing');
+        txt.textContent = '同步中';
+      } else if (syncStatus === 'error') {
+        pill.classList.add('error');
+        txt.textContent = '离线';
+      } else {
+        pill.classList.add('connected');
+        txt.textContent = '已同步';
+      }
+    }
+
+    const badge = document.getElementById('settings-sync-badge');
+    const desc = document.getElementById('settings-sync-desc');
+    const input = document.getElementById('input-family-code');
+    const connectBtn = document.getElementById('btn-connect-family');
+    const actions = document.getElementById('sync-connected-actions');
+
+    if (badge && input && connectBtn && actions) {
+      if (state.familyCode) {
+        badge.textContent = syncStatus === 'error' ? '连接异常' : `已连接：${state.familyCode}`;
+        badge.classList.toggle('alert', syncStatus === 'error');
+        if (desc) {
+          const timeHint = lastSyncAt ? `上次同步 ${formatTimeHM(lastSyncAt)}` : '正在连接云端…';
+          desc.textContent = `当前已加入家庭「${state.familyCode}」（${timeHint}）。其他家人打开邀请链接或输入相同口令即可自动实时同步。`;
+        }
+        if (document.activeElement !== input) input.value = state.familyCode;
+        connectBtn.textContent = '切换';
+        actions.classList.remove('hidden');
+      } else {
+        badge.textContent = '未开启';
+        badge.classList.remove('alert');
+        if (desc) {
+          desc.textContent = '设置一个家庭口令（4位以上字母或数字），爸妈、奶奶手机和 iPad 输入同一口令即可自动同步，无需注册账号。';
+        }
+        connectBtn.textContent = '连接';
+        actions.classList.add('hidden');
+      }
+    }
+  }
+
+  function recordToRow(rec, code) {
+    return {
+      id: rec.id,
+      family_code: code,
+      type: rec.type,
+      timestamp: rec.timestamp,
+      payload: rec,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  async function syncProfileToCloud() {
+    const code = state.familyCode;
+    if (!code) return;
+    pendingWriteCount += 1;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/family_profiles?on_conflict=family_code`, {
+        method: 'POST',
+        headers: sbHeaders(code, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          family_code: code,
+          profile: state.profile,
+          supplements: state.supplements,
+          timers: state.timers,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      syncStatus = 'connected';
+      lastSyncAt = Date.now();
+    } catch {
+      syncStatus = 'error';
+    } finally {
+      pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      renderSyncUI();
+    }
+  }
+
+  async function syncRecordUpsert(rec) {
+    const code = state.familyCode;
+    if (!code || !rec) return;
+    pendingWriteCount += 1;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/baby_records?on_conflict=id`, {
+        method: 'POST',
+        headers: sbHeaders(code, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(recordToRow(rec, code))
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      syncStatus = 'connected';
+      lastSyncAt = Date.now();
+    } catch {
+      syncStatus = 'error';
+    } finally {
+      pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      renderSyncUI();
+    }
+  }
+
+  async function syncRecordDelete(recordId) {
+    const code = state.familyCode;
+    if (!code || !recordId) return;
+    pendingWriteCount += 1;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/baby_records?id=eq.${encodeURIComponent(recordId)}`, {
+        method: 'DELETE',
+        headers: sbHeaders(code, { Prefer: 'return=minimal' })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      syncStatus = 'connected';
+      lastSyncAt = Date.now();
+    } catch {
+      syncStatus = 'error';
+    } finally {
+      pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      renderSyncUI();
+    }
+  }
+
+  async function syncClearCloudRecords() {
+    const code = state.familyCode;
+    if (!code) return;
+    pendingWriteCount += 1;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/baby_records?family_code=eq.${encodeURIComponent(code)}`, {
+        method: 'DELETE',
+        headers: sbHeaders(code, { Prefer: 'return=minimal' })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      syncStatus = 'connected';
+      lastSyncAt = Date.now();
+    } catch {
+      syncStatus = 'error';
+    } finally {
+      pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      renderSyncUI();
+    }
+  }
+
+  async function syncAllLocalToCloud() {
+    const code = state.familyCode;
+    if (!code) return;
+    await syncProfileToCloud();
+    if (!state.records.length) return;
+    pendingWriteCount += 1;
+    try {
+      const rows = state.records.map((r) => recordToRow(r, code));
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/baby_records?on_conflict=id`, {
+        method: 'POST',
+        headers: sbHeaders(code, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(rows)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      syncStatus = 'connected';
+      lastSyncAt = Date.now();
+    } catch {
+      syncStatus = 'error';
+    } finally {
+      pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+      renderSyncUI();
+    }
+  }
+
+  async function pullFromCloud({ initialMerge = false, quiet = true } = {}) {
+    const code = state.familyCode;
+    if (!code || syncInFlight || pendingWriteCount > 0) return;
+    syncInFlight = true;
+    if (!quiet) {
+      syncStatus = 'syncing';
+      renderSyncUI();
+    }
+    try {
+      const [profRes, recRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/family_profiles?family_code=eq.${encodeURIComponent(code)}&select=*`, {
+          headers: sbHeaders(code)
+        }),
+        fetch(`${SUPABASE_URL}/rest/v1/baby_records?family_code=eq.${encodeURIComponent(code)}&select=id,payload&order=timestamp.desc&limit=500`, {
+          headers: sbHeaders(code)
+        })
+      ]);
+      if (!profRes.ok || !recRes.ok) throw new Error('Sync fetch failed');
+      const profiles = await profRes.json();
+      const rows = await recRes.json();
+
+      const cloudProfileRow = profiles[0] || null;
+      const cloudRecords = rows.map((row) => row.payload).filter(Boolean);
+
+      if (initialMerge) {
+        if (!cloudProfileRow && cloudRecords.length === 0) {
+          // Brand new family room: seed cloud with local data
+          syncInFlight = false;
+          await syncAllLocalToCloud();
+          if (!quiet) showToast(`☁️ 已创建家庭「${code}」并上传数据`);
+          return;
+        }
+        // Cloud already exists: adopt cloud profile & merge any local-only records up
+        if (cloudProfileRow) {
+          if (cloudProfileRow.profile && Object.keys(cloudProfileRow.profile).length) {
+            state.profile = { ...state.profile, ...cloudProfileRow.profile };
+          }
+          if (Array.isArray(cloudProfileRow.supplements) && cloudProfileRow.supplements.length) {
+            state.supplements = cloudProfileRow.supplements;
+          }
+          if (cloudProfileRow.timers) {
+            state.timers = { ...defaultState().timers, ...cloudProfileRow.timers };
+          }
+        }
+        const cloudIds = new Set(cloudRecords.map((r) => r.id));
+        const localOnly = state.records.filter((r) => !cloudIds.has(r.id));
+        state.records = [...cloudRecords, ...localOnly];
+        saveState();
+        syncStatus = 'connected';
+        lastSyncAt = Date.now();
+        renderAll();
+        if (localOnly.length > 0) {
+          fetch(`${SUPABASE_URL}/rest/v1/baby_records?on_conflict=id`, {
+            method: 'POST',
+            headers: sbHeaders(code, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+            body: JSON.stringify(localOnly.map((r) => recordToRow(r, code)))
+          }).catch(() => {});
+        }
+        if (!quiet) showToast(`☁️ 已同步家庭「${code}」（共 ${state.records.length} 条记录）`);
+      } else {
+        // Regular background refresh: cloud is source of truth
+        let changed = false;
+        if (cloudProfileRow) {
+          const nextProfile = { ...state.profile, ...(cloudProfileRow.profile || {}) };
+          const nextSupps = Array.isArray(cloudProfileRow.supplements) && cloudProfileRow.supplements.length
+            ? cloudProfileRow.supplements
+            : state.supplements;
+          const nextTimers = { ...defaultState().timers, ...(cloudProfileRow.timers || {}) };
+
+          if (
+            JSON.stringify(nextProfile) !== JSON.stringify(state.profile) ||
+            JSON.stringify(nextSupps) !== JSON.stringify(state.supplements) ||
+            JSON.stringify(nextTimers) !== JSON.stringify(state.timers)
+          ) {
+            state.profile = nextProfile;
+            state.supplements = nextSupps;
+            state.timers = nextTimers;
+            changed = true;
+          }
+        }
+        if (JSON.stringify(cloudRecords) !== JSON.stringify(state.records)) {
+          state.records = cloudRecords;
+          changed = true;
+        }
+        syncStatus = 'connected';
+        lastSyncAt = Date.now();
+        if (changed) {
+          saveState();
+          renderAll();
+        } else {
+          renderSyncUI();
+        }
+        if (!quiet) showToast('☁️ 已同步最新家庭数据');
+      }
+    } catch {
+      syncStatus = 'error';
+      renderSyncUI();
+      if (!quiet) showToast('同步失败，请检查网络连接');
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function connectFamily(rawCode, { quiet = false } = {}) {
+    const code = normalizeFamilyCode(rawCode);
+    if (code.length < 4) {
+      showToast('家庭口令至少需要 4 位字母或数字');
+      return;
+    }
+    state.familyCode = code;
+    saveState();
+    await pullFromCloud({ initialMerge: true, quiet });
+  }
 
   function saveState() {
     try {
@@ -593,6 +899,7 @@
       }
     }
     saveState();
+    syncProfileToCloud();
     renderLiveBanner();
     if (currentSheetType === 'feed') updateNursingSheetUI();
   }
@@ -604,13 +911,14 @@
     if (total < 5) {
       state.timers.nursing = null;
       saveState();
+      syncProfileToCloud();
       renderAll();
       closeSheet();
       showToast('计时不足 5 秒，已取消');
       return;
     }
     const lastSide = n.activeSide || (right >= left ? 'right' : 'left');
-    state.records.push({
+    const newRec = {
       id: uid(),
       type: 'feed',
       mode: 'nursing',
@@ -620,9 +928,12 @@
       rightSec: right,
       lastSide,
       note: note.trim()
-    });
+    };
+    state.records.push(newRec);
     state.timers.nursing = null;
     saveState();
+    syncRecordUpsert(newRec);
+    syncProfileToCloud();
     closeSheet();
     renderAll();
     showToast('亲喂已记录');
@@ -631,6 +942,7 @@
   function cancelNursingTimer() {
     state.timers.nursing = null;
     saveState();
+    syncProfileToCloud();
     renderLiveBanner();
     if (currentSheetType === 'feed') updateNursingSheetUI();
     showToast('已重置亲喂计时');
@@ -639,6 +951,7 @@
   function startSleepTimer() {
     state.timers.sleep = { startTime: Date.now() };
     saveState();
+    syncProfileToCloud();
     renderLiveBanner();
     renderToday();
     showToast('已开始睡眠计时');
@@ -649,16 +962,19 @@
     if (!s) return;
     const endTime = Date.now();
     const durationMin = Math.max(1, Math.round((endTime - s.startTime) / 60000));
-    state.records.push({
+    const newRec = {
       id: uid(),
       type: 'sleep',
       timestamp: s.startTime,
       endTime,
       durationMin,
       note: note.trim()
-    });
+    };
+    state.records.push(newRec);
     state.timers.sleep = null;
     saveState();
+    syncRecordUpsert(newRec);
+    syncProfileToCloud();
     closeSheet();
     renderAll();
     showToast(`已记录睡眠 ${formatDurationCN(durationMin)}`);
@@ -667,6 +983,7 @@
   function cancelSleepTimer() {
     state.timers.sleep = null;
     saveState();
+    syncProfileToCloud();
     closeSheet();
     renderAll();
     showToast('已取消睡眠计时');
@@ -1118,8 +1435,9 @@
       (r) => r.type === 'supp' && r.suppId === suppId && r.timestamp >= dayStart && r.timestamp < dayEnd
     );
     if (existingIdx >= 0) {
-      state.records.splice(existingIdx, 1);
+      const [removed] = state.records.splice(existingIdx, 1);
       saveState();
+      syncRecordDelete(removed.id);
       renderAll();
       showToast(`已取消「${supp.name}」打卡`);
     } else {
@@ -1130,14 +1448,16 @@
         d.setHours(10, 0, 0, 0);
         ts = d.getTime();
       }
-      state.records.push({
+      const newRec = {
         id: uid(),
         type: 'supp',
         suppId: supp.id,
         suppName: supp.name,
         timestamp: ts
-      });
+      };
+      state.records.push(newRec);
       saveState();
+      syncRecordUpsert(newRec);
       renderAll();
       showToast(`✅ 已打卡「${supp.name}」`);
     }
@@ -1151,7 +1471,7 @@
       .sort((a, b) => b.timestamp - a.timestamp)[0];
     const milkType = latestBottle ? latestBottle.milkType : 'formula';
     const now = Date.now();
-    state.records.push({
+    const newRec = {
       id: uid(),
       type: 'feed',
       mode: 'bottle',
@@ -1159,16 +1479,18 @@
       amountMl: ml,
       timestamp: now,
       note: ''
-    });
+    };
+    state.records.push(newRec);
     selectedDateKey = toDateKey(now);
     saveState();
+    syncRecordUpsert(newRec);
     renderAll();
     showToast(`🍼 已速记 ${ml} ml（点错可撤销）`);
   }
 
   function instantLogPoop() {
     const now = Date.now();
-    state.records.push({
+    const newRec = {
       id: uid(),
       type: 'diaper',
       diaperType: 'poop',
@@ -1177,9 +1499,11 @@
       poopTexture: '糊状',
       timestamp: now,
       note: ''
-    });
+    };
+    state.records.push(newRec);
     selectedDateKey = toDateKey(now);
     saveState();
+    syncRecordUpsert(newRec);
     renderAll();
     showToast('💩 已速记大便（点击明细可改颜色性状）');
   }
@@ -1191,6 +1515,7 @@
     }
     const removed = state.records.pop();
     saveState();
+    syncRecordDelete(removed.id);
     renderAll();
     const typeName = { feed: '喂养', diaper: '大小便', sleep: '睡眠', supp: '补剂' }[removed.type] || '记录';
     showToast(`已撤销最近一条${typeName}记录`);
@@ -1632,6 +1957,7 @@
         if (item) {
           item.enabled = cb.checked;
           saveState();
+          syncProfileToCloud();
           renderToday();
         }
       });
@@ -1641,6 +1967,7 @@
       btn.addEventListener('click', () => {
         state.supplements = state.supplements.filter((x) => x.id !== btn.dataset.delSupp);
         saveState();
+        syncProfileToCloud();
         renderSettings();
         renderToday();
       });
@@ -1649,6 +1976,7 @@
 
   function renderAll() {
     applyTheme();
+    renderSyncUI();
     renderHeader();
     renderLiveBanner();
     renderToday();
@@ -1785,7 +2113,7 @@
       const tsVal = document.getElementById('bottle-time').value;
       const ts = combineDateKeyAndTime(selectedDateKey, tsVal);
       const note = document.getElementById('bottle-note').value.trim();
-      state.records.push({
+      const newRec = {
         id: uid(),
         type: 'feed',
         mode: 'bottle',
@@ -1793,8 +2121,10 @@
         amountMl,
         timestamp: ts,
         note
-      });
+      };
+      state.records.push(newRec);
       saveState();
+      syncRecordUpsert(newRec);
       closeSheet();
       renderAll();
       showToast(`已记录 ${amountMl} ml`);
@@ -1816,7 +2146,7 @@
       }
       const note = document.getElementById('nursing-note').value.trim();
       const now = Date.now();
-      state.records.push({
+      const newRec = {
         id: uid(),
         type: 'feed',
         mode: 'nursing',
@@ -1826,9 +2156,11 @@
         rightSec: rMin * 60,
         lastSide: rMin >= lMin ? 'right' : 'left',
         note
-      });
+      };
+      state.records.push(newRec);
       selectedDateKey = toDateKey(now);
       saveState();
+      syncRecordUpsert(newRec);
       closeSheet();
       renderAll();
       showToast(`已补记亲喂 ${lMin + rMin} 分钟`);
@@ -1954,7 +2286,7 @@
       const tsVal = document.getElementById('diaper-time').value;
       const ts = combineDateKeyAndTime(selectedDateKey, tsVal);
       const note = document.getElementById('diaper-note').value.trim();
-      state.records.push({
+      const newRec = {
         id: uid(),
         type: 'diaper',
         diaperType,
@@ -1963,8 +2295,10 @@
         poopTexture: diaperType === 'pee' ? null : poopTexture,
         timestamp: ts,
         note
-      });
+      };
+      state.records.push(newRec);
       saveState();
+      syncRecordUpsert(newRec);
       closeSheet();
       renderAll();
       showToast('已记录大小便');
@@ -2044,15 +2378,17 @@
         if (sTs >= eTs) sTs -= 86400000;
         const durationMin = Math.max(1, Math.round((eTs - sTs) / 60000));
         const note = document.getElementById('sleep-manual-note').value.trim();
-        state.records.push({
+        const newRec = {
           id: uid(),
           type: 'sleep',
           timestamp: sTs,
           endTime: eTs,
           durationMin,
           note
-        });
+        };
+        state.records.push(newRec);
         saveState();
+        syncRecordUpsert(newRec);
         closeSheet();
         renderAll();
         showToast(`已记录睡眠 ${formatDurationCN(durationMin)}`);
@@ -2112,6 +2448,7 @@
     document.getElementById('btn-delete-record').onclick = () => {
       state.records = state.records.filter((x) => x.id !== recordId);
       saveState();
+      syncRecordDelete(recordId);
       closeSheet();
       renderAll();
       showToast('已删除该条记录');
@@ -2141,6 +2478,7 @@
       }
       r.note = document.getElementById('edit-note').value.trim();
       saveState();
+      syncRecordUpsert(r);
       closeSheet();
       renderAll();
       showToast('修改已保存');
@@ -2372,12 +2710,58 @@
       }
     };
 
+    // Sync status pill & Settings sync controls
+    document.getElementById('btn-sync-status').onclick = () => {
+      if (state.familyCode) {
+        pullFromCloud({ initialMerge: false, quiet: false });
+      } else {
+        switchTab('settings');
+      }
+    };
+
+    document.getElementById('btn-connect-family').onclick = () => {
+      const code = document.getElementById('input-family-code').value;
+      connectFamily(code, { quiet: false });
+    };
+
+    document.getElementById('btn-sync-now').onclick = () => {
+      pullFromCloud({ initialMerge: false, quiet: false });
+    };
+
+    document.getElementById('btn-copy-invite').onclick = async () => {
+      if (!state.familyCode) return;
+      const inviteUrl = `${location.origin}${location.pathname}?family=${encodeURIComponent(state.familyCode)}`;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        showToast('已复制家人邀请链接，直接发微信即可');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = inviteUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已复制家人邀请链接');
+      }
+    };
+
+    document.getElementById('btn-disconnect-family').onclick = () => {
+      if (!confirm('断开同步后，本机数据会保留但不再与云端同步，确定吗？')) return;
+      state.familyCode = '';
+      syncStatus = 'local';
+      lastSyncAt = null;
+      saveState();
+      renderSyncUI();
+      showToast('已切回单机模式');
+    };
+
     // Settings actions
     document.getElementById('btn-save-profile').onclick = () => {
       state.profile.name = document.getElementById('input-baby-name').value.trim() || '小野';
       state.profile.birthDate = document.getElementById('input-baby-birth').value;
       state.profile.feedIntervalHours = Number(document.getElementById('input-feed-interval').value || 3);
       saveState();
+      syncProfileToCloud();
       renderAll();
       showToast('设置已保存');
     };
@@ -2389,6 +2773,7 @@
       state.supplements.push({ id: `supp_${uid()}`, name, enabled: true });
       input.value = '';
       saveState();
+      syncProfileToCloud();
       renderSettings();
       renderToday();
       showToast(`已添加「${name}」`);
@@ -2414,6 +2799,7 @@
           }
           state.records = data.records;
           saveState();
+          syncAllLocalToCloud();
           renderAll();
           showToast(`成功恢复 ${state.records.length} 条记录`);
         } catch {
@@ -2427,6 +2813,7 @@
     document.getElementById('btn-load-demo').onclick = () => {
       if (state.records.length > 0 && !confirm('载入示例数据会覆盖当前记录，确定继续吗？')) return;
       loadDemoData();
+      syncAllLocalToCloud();
       switchTab('today');
     };
 
@@ -2435,6 +2822,8 @@
       state.records = [];
       state.timers = { nursing: null, sleep: null };
       saveState();
+      syncClearCloudRecords();
+      syncProfileToCloud();
       renderAll();
       showToast('已清空所有记录');
     };
@@ -2460,15 +2849,36 @@
     }
   }, 1000);
 
+  // ---------- Background Sync Poller (every 5s while visible) ----------
+  setInterval(() => {
+    if (state.familyCode && document.visibilityState === 'visible' && !currentSheetType) {
+      pullFromCloud({ initialMerge: false, quiet: true });
+    }
+  }, 5000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (state.familyCode && document.visibilityState === 'visible') {
+      pullFromCloud({ initialMerge: false, quiet: true });
+    }
+  });
+
   // ---------- Init ----------
   bindEvents();
   const urlParams = new URLSearchParams(location.search);
-  if (urlParams.get('demo') === '1') {
+  const urlFamily = urlParams.get('family');
+  if (urlFamily && normalizeFamilyCode(urlFamily).length >= 4) {
+    renderAll();
+    connectFamily(urlFamily, { quiet: false });
+    history.replaceState(null, '', location.pathname);
+  } else if (urlParams.get('demo') === '1') {
     loadDemoData(false);
     switchTab('today');
     history.replaceState(null, '', location.pathname);
   } else {
     renderAll();
+    if (state.familyCode) {
+      pullFromCloud({ initialMerge: false, quiet: true });
+    }
   }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
