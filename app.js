@@ -1082,13 +1082,13 @@
     const birth = parseDateKey(state.profile.birthDate);
     const today = parseDateKey(toDateKey(new Date()));
     const diffDays = Math.floor((today - birth) / 86400000);
-    if (diffDays < 0) return `距预产期 ${Math.abs(diffDays)} 天`;
-    if (diffDays === 0) return '今天出生 · 第 1 天';
+    if (diffDays < 0) return `♥ 距预产期 ${Math.abs(diffDays)} 天`;
+    if (diffDays === 0) return '♥ 今天出生 · 第 1 天';
     const weeks = Math.floor(diffDays / 7);
     const rem = diffDays % 7;
     return weeks > 0
-      ? `出生第 ${diffDays + 1} 天 · ${weeks}周${rem > 0 ? rem + '天' : ''}`
-      : `出生第 ${diffDays + 1} 天`;
+      ? `♥ 第 ${diffDays + 1} 天 · ${weeks}周${rem > 0 ? rem + '天' : ''}`
+      : `♥ 出生第 ${diffDays + 1} 天`;
   }
 
   // ---------- Render Header, Photo Card & Live Banner ----------
@@ -1329,12 +1329,27 @@
       }
     }
 
-    // Sleep Card
+    // Sleep Card (with live "已醒时长" inspired by 成长小记)
     document.getElementById('sum-sleep-main').textContent = formatDurationShort(stats.sleepMin);
-    document.getElementById('sum-sleep-sub').textContent = state.timers.sleep
-      ? '睡眠计时中 · 点此结束'
-      : `${stats.sleepCount} 段睡眠 · 点此计时`;
-    document.getElementById('sleep-state-badge').textContent = state.timers.sleep ? '睡眠中' : '清醒';
+    const sleepBadgeEl = document.getElementById('sleep-state-badge');
+    const sleepSubEl = document.getElementById('sum-sleep-sub');
+    if (state.timers.sleep) {
+      const sleepingMin = Math.max(0, Math.floor((Date.now() - state.timers.sleep.startTime) / 60000));
+      sleepBadgeEl.textContent = '睡眠中';
+      sleepSubEl.textContent = `已睡 ${formatDurationCN(sleepingMin)} · 点此结束`;
+    } else {
+      const latestSleep = state.records
+        .filter((r) => r.type === 'sleep')
+        .sort((a, b) => (b.endTime || b.timestamp) - (a.endTime || a.timestamp))[0];
+      if (latestSleep) {
+        const wakeTs = latestSleep.endTime || latestSleep.timestamp;
+        const awakeMin = Math.max(0, Math.floor((Date.now() - wakeTs) / 60000));
+        sleepBadgeEl.textContent = awakeMin < 1 ? '刚醒' : `已醒 ${formatDurationShort(awakeMin)}`;
+      } else {
+        sleepBadgeEl.textContent = '清醒';
+      }
+      sleepSubEl.textContent = `${stats.sleepCount} 段睡眠 · 点此计时`;
+    }
 
     // Timeline list
     const filtered = stats.records.filter((r) => activeFilter === 'all' || r.type === activeFilter);
@@ -1702,8 +1717,13 @@
     }
 
     const maxMilk = Math.max(100, ...days.map((d) => d.milkMl));
-    const avgMilk = Math.round(days.reduce((a, b) => a + b.milkMl, 0) / 7);
-    document.getElementById('avg-milk-label').textContent = `日均 ${avgMilk} ml`;
+    const milkActiveDays = days.filter((d) => d.milkMl > 0);
+    const avgMilk = milkActiveDays.length
+      ? Math.round(milkActiveDays.reduce((a, b) => a + b.milkMl, 0) / milkActiveDays.length)
+      : 0;
+    document.getElementById('avg-milk-label').textContent = milkActiveDays.length
+      ? `日均 ${avgMilk} ml（按 ${milkActiveDays.length} 天）`
+      : '日均 0 ml';
     document.getElementById('chart-milk').innerHTML = days.map((d) => {
       const hPct = Math.round((d.milkMl / maxMilk) * 100);
       return `
@@ -1732,8 +1752,13 @@
     }).join('');
 
     const maxSleep = Math.max(12, ...days.map((d) => d.sleepHours));
-    const avgSleep = (days.reduce((a, b) => a + b.sleepHours, 0) / 7).toFixed(1);
-    document.getElementById('avg-sleep-label').textContent = `日均 ${avgSleep}h`;
+    const sleepActiveDays = days.filter((d) => d.sleepHours > 0);
+    const avgSleep = sleepActiveDays.length
+      ? (sleepActiveDays.reduce((a, b) => a + b.sleepHours, 0) / sleepActiveDays.length).toFixed(1)
+      : '0';
+    document.getElementById('avg-sleep-label').textContent = sleepActiveDays.length
+      ? `日均 ${avgSleep}h（按 ${sleepActiveDays.length} 天）`
+      : '日均 0h';
     document.getElementById('chart-sleep').innerHTML = days.map((d) => {
       const hPct = Math.round((d.sleepHours / maxSleep) * 100);
       return `
