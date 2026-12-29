@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -319,8 +319,9 @@
           <div class="card">
             <h2 class="section-title">宝宝档案与萌趣头像</h2>
             <div class="form-group">
-              <label class="form-label">选择宝宝小图标</label>
+              <label class="form-label">选择宝宝头像（也可上传自己喜欢的图片）</label>
               <div class="avatar-picker-row" id="avatar-picker-row"></div>
+              <input type="file" id="file-upload-avatar" accept="image/*" class="hidden" />
             </div>
             <div class="form-group">
               <label class="form-label" for="input-baby-name">宝宝昵称</label>
@@ -424,6 +425,6 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

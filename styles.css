@@ -152,16 +152,31 @@ html, body {
 }
 
 .baby-avatar {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 16px;
-  background: linear-gradient(145deg, #FFF2E4, #FFE4D1);
+  background: #FFF4E4;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+.baby-avatar svg,
+.avatar-custom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-custom-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 
 .title-with-icon {
