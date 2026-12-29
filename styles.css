@@ -196,9 +196,9 @@ html, body {
 }
 
 .storybook-icon-sm {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
   object-fit: cover;
   border: 1px solid rgba(116, 86, 62, 0.16);
   flex-shrink: 0;
@@ -207,7 +207,8 @@ html, body {
 .mini-head-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .detail-tile-img {
@@ -963,9 +964,9 @@ html, body {
 }
 
 .status-badge {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.8);
   color: var(--diaper);
