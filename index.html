@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -369,22 +369,49 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (Storybook Hand-Inked Icons) -->
     <nav class="bottom-nav" aria-label="主导航">
       <button class="nav-item active" data-tab="today" type="button">
-        <span class="nav-icon">📝</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <rect x="7" y="6" width="19" height="24" rx="4.5" fill="#FFE6CC" stroke="#5C4033" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11 6v24" stroke="#5C4033" stroke-width="1.8"/>
+            <path d="M18.5 14.2c-.8-1.4-2.8-1.2-3 .4-.2 1.5 1.7 2.8 3 3.9 1.3-1.1 3.2-2.4 3-3.9-.2-1.6-2.2-1.8-3-.4Z" fill="#EA726B" stroke="#5C4033" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M23.5 22.5l5.2-5.2a1.8 1.8 0 0 1 2.5 2.5L26 25l-3.2.7.7-3.2Z" fill="#FFD984" stroke="#5C4033" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="nav-label">看板</span>
       </button>
       <button class="nav-item" data-tab="stats" type="button">
-        <span class="nav-icon">📊</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <rect x="6" y="19" width="6.5" height="11" rx="2.5" fill="#A9E0C0" stroke="#5C4033" stroke-width="1.9"/>
+            <rect x="14.8" y="14" width="6.5" height="16" rx="2.5" fill="#FABF96" stroke="#5C4033" stroke-width="1.9"/>
+            <rect x="23.5" y="10" width="6.5" height="20" rx="2.5" fill="#CAC5F7" stroke="#5C4033" stroke-width="1.9"/>
+            <path d="M12 6.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5L12 12.3l-2.2 1.2.4-2.5-1.8-1.8 2.5-.4L12 6.5Z" fill="#FFD966" stroke="#5C4033" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="nav-label">统计</span>
       </button>
       <button class="nav-item" data-tab="guide" type="button">
-        <span class="nav-icon">📖</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <path d="M18 12.5c-2.6-2-6.8-2.6-10.5-1.7a1.5 1.5 0 0 0-1.2 1.5v14.8a1.5 1.5 0 0 0 1.8 1.5c3.5-.8 7.3-.2 9.9 1.6 2.6-1.8 6.4-2.4 9.9-1.6a1.5 1.5 0 0 0 1.8-1.5V12.3a1.5 1.5 0 0 0-1.2-1.5c-3.7-.9-7.9-.3-10.5 1.7Z" fill="#FFF7E6" stroke="#5C4033" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M18 12.5v17.7" stroke="#5C4033" stroke-width="1.8"/>
+            <path d="M18 12V7.5" stroke="#5C4033" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 9.8c-3.5-.3-5.8-2.3-5.8-5.3 3.2 0 5.8 1.8 5.8 5.3Z" fill="#8CD4A4" stroke="#5C4033" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M18 8.8c3.4-.3 5.6-2.2 5.6-5.1-3.1 0-5.6 1.7-5.6 5.1Z" fill="#63B884" stroke="#5C4033" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="nav-label">周龄指南</span>
       </button>
       <button class="nav-item" data-tab="settings" type="button">
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <path d="M15.4 6.6a2.6 2.6 0 0 1 5.2 0l.4 2.1a8.5 8.5 0 0 1 2.2.9l1.8-1.2a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.8c.4.7.7 1.4.9 2.2l2.1.4a2.6 2.6 0 0 1 0 5.2l-2.1.4a8.5 8.5 0 0 1-.9 2.2l1.2 1.8a2.6 2.6 0 0 1-3.7 3.7l-1.8-1.2a8.5 8.5 0 0 1-2.2.9l-.4 2.1a2.6 2.6 0 0 1-5.2 0l-.4-2.1a8.5 8.5 0 0 1-2.2-.9l-1.8 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.8a8.5 8.5 0 0 1-.9-2.2l-2.1-.4a2.6 2.6 0 0 1 0-5.2l2.1-.4c.2-.8.5-1.5.9-2.2l-1.2-1.8a2.6 2.6 0 0 1 3.7-3.7l1.8 1.2c.7-.4 1.4-.7 2.2-.9l.4-2.1Z" fill="#FFE09E" stroke="#5C4033" stroke-width="1.9" stroke-linejoin="round"/>
+            <circle cx="18" cy="19.1" r="4.5" fill="#FFFDF9" stroke="#5C4033" stroke-width="1.9"/>
+          </svg>
+        </span>
         <span class="nav-label">设置</span>
       </button>
     </nav>
@@ -405,6 +432,6 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

@@ -1627,13 +1627,23 @@ html, body {
 }
 
 .nav-item.active {
-  background: var(--sleep-bg);
-  color: var(--primary);
+  background: var(--feed-bg);
+  color: var(--feed);
   font-weight: 800;
 }
 
 .nav-icon {
-  font-size: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  opacity: 0.78;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.nav-item.active .nav-icon {
+  opacity: 1;
+  transform: scale(1.08);
 }
 
 .nav-label {
