@@ -152,15 +152,40 @@ html, body {
 }
 
 .baby-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  background: linear-gradient(145deg, #FFEFE2, #FFE2CE);
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #FFF2E4, #FFE4D1);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 22px;
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.title-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cute-icon-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.badge-peach {
+  background: #FFEBD9;
+}
+
+[data-theme="dark"] .badge-peach {
+  background: #3A2920;
 }
 
 [data-theme="dark"] .baby-avatar {
@@ -852,9 +877,28 @@ html, body {
 }
 
 .status-mini-card {
+  position: relative;
+  overflow: hidden;
   padding: 15px;
   cursor: pointer;
   transition: transform 0.12s ease;
+}
+
+.card-corner-art {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+[data-theme="dark"] .card-corner-art {
+  opacity: 0.35;
+}
+
+.status-mini-card > *:not(.card-corner-art) {
+  position: relative;
+  z-index: 1;
 }
 
 .status-mini-card:active {
@@ -936,36 +980,80 @@ html, body {
 }
 
 .detail-btn {
-  padding: 12px 6px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  padding: 13px 6px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   text-align: center;
   box-shadow: var(--shadow-sm);
   transition: transform 0.12s ease;
 }
 
+.detail-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.detail-tile-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.detail-tile-text {
+  font-size: 13px;
+}
+
 .detail-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 #action-feed {
-  background: #FFF7EE;
-  border-color: #F4DFCA;
+  background: linear-gradient(145deg, #FFF9EA, #FFF2D6);
+  border-color: #F4E1B5;
 }
 
 #action-diaper {
-  background: #EFF8FF;
-  border-color: #D2E8FA;
+  background: linear-gradient(145deg, #EFF8FF, #E3F2FF);
+  border-color: #CCE5FA;
 }
 
 #action-sleep {
-  background: #F6F1FF;
-  border-color: #E2D6FA;
+  background: linear-gradient(145deg, #FBF0F8, #F4E7FA);
+  border-color: #EAD3F4;
+}
+
+.avatar-picker-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.avatar-pick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 4px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avatar-pick-btn.active {
+  border-color: var(--feed);
+  background: var(--feed-bg);
+  color: var(--feed);
 }
 
 [data-theme="dark"] #action-feed {

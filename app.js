@@ -20,6 +20,80 @@
   const PEE_VOLUMES = ['轻', '中', '重'];
   const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+  const BABY_AVATARS = [
+    {
+      id: 'bear',
+      label: '小熊',
+      svg: `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+        <circle cx="11" cy="12" r="5" fill="#DFAA7B"/>
+        <circle cx="29" cy="12" r="5" fill="#DFAA7B"/>
+        <circle cx="11" cy="12" r="2.6" fill="#F8D5B8"/>
+        <circle cx="29" cy="12" r="2.6" fill="#F8D5B8"/>
+        <circle cx="20" cy="22" r="12" fill="#E8B88C"/>
+        <ellipse cx="20" cy="25" rx="5.2" ry="4" fill="#FFF3E6"/>
+        <circle cx="15.5" cy="20" r="1.5" fill="#4A3425"/>
+        <circle cx="24.5" cy="20" r="1.5" fill="#4A3425"/>
+        <circle cx="12.8" cy="23" r="2" fill="#F5A6A6" opacity="0.7"/>
+        <circle cx="27.2" cy="23" r="2" fill="#F5A6A6" opacity="0.7"/>
+        <circle cx="20" cy="23.4" r="1.4" fill="#4A3425"/>
+        <path d="M18 26c1.2 1 2.8 1 4 0" stroke="#4A3425" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'bunny',
+      label: '小兔',
+      svg: `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+        <ellipse cx="14.5" cy="11" rx="3.4" ry="8" fill="#FFFFFF" stroke="#E5CFC7" stroke-width="1.4"/>
+        <ellipse cx="25.5" cy="11" rx="3.4" ry="8" fill="#FFFFFF" stroke="#E5CFC7" stroke-width="1.4"/>
+        <ellipse cx="14.5" cy="11.5" rx="1.6" ry="5" fill="#FBD3D9"/>
+        <ellipse cx="25.5" cy="11.5" rx="1.6" ry="5" fill="#FBD3D9"/>
+        <circle cx="20" cy="24" r="11" fill="#FFFFFF" stroke="#E5CFC7" stroke-width="1.4"/>
+        <circle cx="16" cy="23" r="1.5" fill="#4A3B3D"/>
+        <circle cx="24" cy="23" r="1.5" fill="#4A3B3D"/>
+        <circle cx="13" cy="25.5" r="2" fill="#F9B5C0" opacity="0.8"/>
+        <circle cx="27" cy="25.5" r="2" fill="#F9B5C0" opacity="0.8"/>
+        <path d="M18.4 26.2c.9.8 2.3.8 3.2 0" stroke="#4A3B3D" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'cat',
+      label: '小猫',
+      svg: `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+        <path d="M10 19L11 9l8 6M30 19L29 9l-8 6" fill="#FBE3B5" stroke="#DFB878" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="20" cy="23" r="11" fill="#FDEAC6" stroke="#DFB878" stroke-width="1.4"/>
+        <circle cx="15.8" cy="22" r="1.5" fill="#4A3B2A"/>
+        <circle cx="24.2" cy="22" r="1.5" fill="#4A3B2A"/>
+        <circle cx="12.8" cy="24.8" r="1.9" fill="#F6A6A6" opacity="0.7"/>
+        <circle cx="27.2" cy="24.8" r="1.9" fill="#F6A6A6" opacity="0.7"/>
+        <path d="M18.3 25.3c.8.8 1.7.4 1.7-.3 0 .7.9 1.1 1.7.3" stroke="#4A3B2A" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'sprout',
+      label: '小芽',
+      svg: `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+        <circle cx="20" cy="20" r="15" fill="#FFF3E4"/>
+        <path d="M20 30V18" stroke="#4D9C74" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 21c-5.5-.6-9.5-4.4-9.5-9.2 5.3 0 9.5 3.4 9.5 9.2Z" fill="#7AC49D"/>
+        <path d="M20 18.5c5.5-.6 9.5-4.4 9.5-9.2-5.3 0-9.5 3.4-9.5 9.2Z" fill="#4D9C74"/>
+        <circle cx="20" cy="30" r="2.6" fill="#E68652"/>
+      </svg>`
+    },
+    {
+      id: 'chick',
+      label: '小鸡',
+      svg: `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+        <circle cx="20" cy="22" r="12" fill="#FFE680"/>
+        <path d="M18 10c1-2.5 3.5-2.5 4 0" stroke="#F0B429" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="15.5" cy="21" r="1.5" fill="#4A3B22"/>
+        <circle cx="24.5" cy="21" r="1.5" fill="#4A3B22"/>
+        <circle cx="12.5" cy="23.8" r="2" fill="#F79B9B" opacity="0.75"/>
+        <circle cx="27.5" cy="23.8" r="2" fill="#F79B9B" opacity="0.75"/>
+        <path d="M18 23.5l2 2.4 2-2.4h-4Z" fill="#F08A38"/>
+      </svg>`
+    }
+  ];
+
   const WEEKLY_GUIDES = [
     {
       id: 'w1',
@@ -463,6 +537,7 @@
       familyCode: '',
       profile: {
         name: '小野',
+        avatar: 'bear',
         birthDate: '',
         feedIntervalHours: 3
       },
@@ -1095,6 +1170,9 @@
   function renderHeader() {
     const name = state.profile.name || '小野';
     const ageText = getBabyAgeText();
+    const avatarObj = BABY_AVATARS.find((a) => a.id === state.profile.avatar) || BABY_AVATARS[0];
+    const avatarEl = document.getElementById('header-baby-avatar');
+    if (avatarEl) avatarEl.innerHTML = avatarObj.svg;
     document.getElementById('header-baby-name').textContent = name;
     document.getElementById('header-baby-age').textContent = ageText;
     document.getElementById('photo-baby-name').textContent = `✨ ${name}`;
@@ -1938,6 +2016,27 @@
     document.getElementById('input-baby-name').value = state.profile.name || '';
     document.getElementById('input-baby-birth').value = state.profile.birthDate || '';
     document.getElementById('input-feed-interval').value = String(state.profile.feedIntervalHours || 3);
+
+    const avatarRow = document.getElementById('avatar-picker-row');
+    if (avatarRow) {
+      const currentAvatar = state.profile.avatar || 'bear';
+      avatarRow.innerHTML = BABY_AVATARS.map((a) => `
+        <button class="avatar-pick-btn ${a.id === currentAvatar ? 'active' : ''}" data-pick-avatar="${a.id}" type="button">
+          ${a.svg}
+          <span>${a.label}</span>
+        </button>
+      `).join('');
+      avatarRow.querySelectorAll('[data-pick-avatar]').forEach((btn) => {
+        btn.onclick = () => {
+          state.profile.avatar = btn.dataset.pickAvatar;
+          saveState();
+          syncProfileToCloud();
+          renderHeader();
+          renderSettings();
+          showToast('已更换宝宝小图标');
+        };
+      });
+    }
 
     // Photo thumbs
     const thumbsEl = document.getElementById('settings-photo-thumbs');
