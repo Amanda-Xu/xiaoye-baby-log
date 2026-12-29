@@ -22,110 +22,14 @@
 
   const BABY_AVATARS = [
     {
-      id: 'mole',
-      label: '小鼹鼠',
-      svg: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-        <rect width="64" height="64" rx="18" fill="#FFF4E4"/>
-        <circle cx="52" cy="14" r="6" fill="#FFE4B5" opacity="0.55"/>
-        <!-- Iconic 3 little hair tufts -->
-        <path d="M27 14c-1.5-5-4-6.5-5.5-5.5 1 2.2 2 4.5 2.4 6.5" fill="#2A2B30" stroke="#222327" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M31.5 13c0-5.8 1.5-8 3-7.2-.2 2.4-.5 4.8-.6 7" fill="#2A2B30" stroke="#222327" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M36 14.2c2.2-4.5 5-5.5 6-4.2-1.5 1.8-2.8 3.6-3.6 5.2" fill="#2A2B30" stroke="#222327" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Body & head -->
-        <path d="M13 58c1.5-11 5.5-17 19-17s17.5 6 19 17H13Z" fill="#2B2C32"/>
-        <ellipse cx="32" cy="54" rx="10" ry="8" fill="#464852" opacity="0.55"/>
-        <path d="M14 35c0-12.5 7.5-21.5 18-21.5S50 22.5 50 35c0 10.5-7.8 16.5-18 16.5S14 45.5 14 35Z" fill="#2D2E34"/>
-        <!-- Cream muzzle / face mask -->
-        <ellipse cx="32" cy="39.5" rx="14.5" ry="10.2" fill="#FDECE0"/>
-        <!-- Big expressive storybook eyes -->
-        <ellipse cx="24.5" cy="29.5" rx="5.2" ry="6.2" fill="#FFFFFF" stroke="#222327" stroke-width="1.2"/>
-        <ellipse cx="39.5" cy="29.5" rx="5.2" ry="6.2" fill="#FFFFFF" stroke="#222327" stroke-width="1.2"/>
-        <ellipse cx="25.6" cy="30.2" rx="2.8" ry="3.6" fill="#1E1F24"/>
-        <ellipse cx="38.4" cy="30.2" rx="2.8" ry="3.6" fill="#1E1F24"/>
-        <circle cx="26.7" cy="28.6" r="1.2" fill="#FFFFFF"/>
-        <circle cx="39.5" cy="28.6" r="1.2" fill="#FFFFFF"/>
-        <!-- Rosy cheeks -->
-        <ellipse cx="19.5" cy="39" rx="3.4" ry="2.2" fill="#F79A9A" opacity="0.65"/>
-        <ellipse cx="44.5" cy="39" rx="3.4" ry="2.2" fill="#F79A9A" opacity="0.65"/>
-        <!-- Iconic big cute red nose -->
-        <ellipse cx="32" cy="36.5" rx="4.4" ry="3.4" fill="#E6524E" stroke="#B83834" stroke-width="1.1"/>
-        <ellipse cx="30.6" cy="35.3" rx="1.4" ry="0.9" fill="#FFACA8" opacity="0.85"/>
-        <!-- Sweet cheerful smile -->
-        <path d="M25.5 42.2c2.2 3.4 10.8 3.4 13 0" stroke="#3A2824" stroke-width="1.8" stroke-linecap="round"/>
-        <!-- Little pink paws peeking -->
-        <ellipse cx="17" cy="54" rx="4.5" ry="3.2" fill="#F5B8B4" stroke="#C98A86" stroke-width="1"/>
-        <ellipse cx="47" cy="54" rx="4.5" ry="3.2" fill="#F5B8B4" stroke="#C98A86" stroke-width="1"/>
-      </svg>`
+      id: 'cat-krtek',
+      label: '绘本小猫',
+      img: './avatars/cat-krtek.jpg'
     },
     {
-      id: 'bunny',
-      label: '小兔子',
-      svg: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-        <rect width="64" height="64" rx="18" fill="#FFF3F0"/>
-        <!-- Floppy storybook ears -->
-        <ellipse cx="22" cy="18" rx="5.5" ry="13" transform="rotate(-10 22 18)" fill="#FFFDF9" stroke="#C7A696" stroke-width="1.6"/>
-        <ellipse cx="42" cy="18" rx="5.5" ry="13" transform="rotate(10 42 18)" fill="#FFFDF9" stroke="#C7A696" stroke-width="1.6"/>
-        <ellipse cx="22.3" cy="18.5" rx="2.6" ry="8.5" transform="rotate(-10 22.3 18.5)" fill="#FBCAD1"/>
-        <ellipse cx="41.7" cy="18.5" rx="2.6" ry="8.5" transform="rotate(10 41.7 18.5)" fill="#FBCAD1"/>
-        <!-- Head -->
-        <ellipse cx="32" cy="39" rx="18" ry="16" fill="#FFFDF9" stroke="#C7A696" stroke-width="1.6"/>
-        <!-- Big glossy eyes -->
-        <ellipse cx="24.5" cy="36" rx="3.4" ry="4.4" fill="#3B2B27"/>
-        <ellipse cx="39.5" cy="36" rx="3.4" ry="4.4" fill="#3B2B27"/>
-        <circle cx="25.6" cy="34.4" r="1.4" fill="#FFFFFF"/>
-        <circle cx="40.6" cy="34.4" r="1.4" fill="#FFFFFF"/>
-        <!-- Cheeks & pink nose -->
-        <ellipse cx="18.5" cy="41.5" rx="3.8" ry="2.4" fill="#F9AEBA" opacity="0.7"/>
-        <ellipse cx="45.5" cy="41.5" rx="3.8" ry="2.4" fill="#F9AEBA" opacity="0.7"/>
-        <ellipse cx="32" cy="41.2" rx="2.8" ry="2" fill="#EE8391"/>
-        <path d="M27.5 45.2c1.8 2 7.2 2 9 0" stroke="#5C423B" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>`
-    },
-    {
-      id: 'hedgehog',
-      label: '小刺猬',
-      svg: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-        <rect width="64" height="64" rx="18" fill="#F4F8EC"/>
-        <!-- Cozy storybook spiky hair silhouette -->
-        <path d="M12 42c-2-8 1-17 6-22l3 3 5-8 5 4 6-6 4 6 6-3 2 8 5 2c2 6 2 12 0 16H12Z" fill="#7C563B" stroke="#5A3C26" stroke-width="1.5" stroke-linejoin="round"/>
-        <!-- Round cream face -->
-        <ellipse cx="32" cy="41" rx="16.5" ry="14" fill="#FBE8D3" stroke="#9B7052" stroke-width="1.5"/>
-        <!-- Tiny round ears -->
-        <circle cx="17" cy="33" r="4.2" fill="#E8C3A0" stroke="#9B7052" stroke-width="1.4"/>
-        <circle cx="47" cy="33" r="4.2" fill="#E8C3A0" stroke="#9B7052" stroke-width="1.4"/>
-        <!-- Big sparkling eyes -->
-        <ellipse cx="25" cy="38.5" rx="3.2" ry="4" fill="#2E221A"/>
-        <ellipse cx="39" cy="38.5" rx="3.2" ry="4" fill="#2E221A"/>
-        <circle cx="26" cy="37" r="1.3" fill="#FFFFFF"/>
-        <circle cx="40" cy="37" r="1.3" fill="#FFFFFF"/>
-        <!-- Rosy cheeks & button nose -->
-        <ellipse cx="19.5" cy="43.5" rx="3.5" ry="2.2" fill="#F59B9B" opacity="0.65"/>
-        <ellipse cx="44.5" cy="43.5" rx="3.5" ry="2.2" fill="#F59B9B" opacity="0.65"/>
-        <ellipse cx="32" cy="43" rx="3.2" ry="2.4" fill="#462F22"/>
-        <circle cx="31" cy="42.1" r="0.9" fill="#FFFFFF" opacity="0.7"/>
-        <path d="M27.5 47.4c2 2.2 7 2.2 9 0" stroke="#462F22" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>`
-    },
-    {
-      id: 'bear',
-      label: '小熊',
-      svg: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-        <rect width="64" height="64" rx="18" fill="#FFF6E8"/>
-        <circle cx="17" cy="21" r="7.5" fill="#C98D59" stroke="#8C5932" stroke-width="1.5"/>
-        <circle cx="47" cy="21" r="7.5" fill="#C98D59" stroke="#8C5932" stroke-width="1.5"/>
-        <circle cx="17" cy="21" r="4" fill="#F7D3B2"/>
-        <circle cx="47" cy="21" r="4" fill="#F7D3B2"/>
-        <ellipse cx="32" cy="37" rx="18.5" ry="17" fill="#D99F6B" stroke="#8C5932" stroke-width="1.5"/>
-        <ellipse cx="32" cy="43" rx="8.5" ry="6.5" fill="#FFF1DF"/>
-        <ellipse cx="24.5" cy="34" rx="3.2" ry="4" fill="#352318"/>
-        <ellipse cx="39.5" cy="34" rx="3.2" ry="4" fill="#352318"/>
-        <circle cx="25.6" cy="32.5" r="1.3" fill="#FFFFFF"/>
-        <circle cx="40.6" cy="32.5" r="1.3" fill="#FFFFFF"/>
-        <ellipse cx="18.5" cy="39.5" rx="3.5" ry="2.2" fill="#F49A9A" opacity="0.65"/>
-        <ellipse cx="45.5" cy="39.5" rx="3.5" ry="2.2" fill="#F49A9A" opacity="0.65"/>
-        <ellipse cx="32" cy="40.2" rx="3.2" ry="2.3" fill="#462C1E"/>
-        <path d="M27.5 45.2c2 2.2 7 2.2 9 0" stroke="#462C1E" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>`
+      id: 'cat-watercolor',
+      label: '水彩小猫',
+      img: './avatars/cat-watercolor.jpg'
     }
   ];
 
@@ -572,7 +476,7 @@
       familyCode: '',
       profile: {
         name: '小野',
-        avatar: 'mole',
+        avatar: 'cat-krtek',
         customAvatar: '',
         birthDate: '',
         feedIntervalHours: 3
@@ -603,8 +507,8 @@
         profile.name = '小野';
         migrated = true;
       }
-      if (!profile.avatar || profile.avatar === 'bear') {
-        profile.avatar = 'mole';
+      if (!profile.avatar || !['cat-krtek', 'cat-watercolor', 'custom'].includes(profile.avatar)) {
+        profile.avatar = 'cat-krtek';
         migrated = true;
       }
       const next = {
@@ -1216,7 +1120,7 @@
         avatarEl.innerHTML = `<img src="${state.profile.customAvatar}" alt="宝宝头像" class="avatar-custom-img" />`;
       } else {
         const avatarObj = BABY_AVATARS.find((a) => a.id === state.profile.avatar) || BABY_AVATARS[0];
-        avatarEl.innerHTML = avatarObj.svg;
+        avatarEl.innerHTML = `<img src="${avatarObj.img}" alt="${avatarObj.label}" class="avatar-custom-img" />`;
       }
     }
     document.getElementById('header-baby-name').textContent = name;
@@ -2065,13 +1969,13 @@
 
     const avatarRow = document.getElementById('avatar-picker-row');
     if (avatarRow) {
-      const currentAvatar = state.profile.avatar || 'mole';
+      const currentAvatar = state.profile.avatar || 'cat-krtek';
       const customThumb = state.profile.customAvatar
         ? `<img src="${state.profile.customAvatar}" alt="自定义头像" class="avatar-custom-thumb" />`
-        : `<span style="font-size:26px;line-height:44px;">📷</span>`;
+        : `<span style="font-size:28px;line-height:56px;">📷</span>`;
       avatarRow.innerHTML = BABY_AVATARS.map((a) => `
         <button class="avatar-pick-btn ${a.id === currentAvatar ? 'active' : ''}" data-pick-avatar="${a.id}" type="button">
-          ${a.svg}
+          <img src="${a.img}" alt="${a.label}" class="avatar-custom-thumb" />
           <span>${a.label}</span>
         </button>
       `).join('') + `

@@ -173,9 +173,9 @@ html, body {
 }
 
 .avatar-custom-thumb {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   object-fit: cover;
 }
 
@@ -1046,8 +1046,8 @@ html, body {
 
 .avatar-picker-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
 .avatar-pick-btn {

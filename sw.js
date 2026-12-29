@@ -1,11 +1,13 @@
-const CACHE_NAME = 'baby-log-v9';
+const CACHE_NAME = 'baby-log-v10';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './avatars/cat-krtek.jpg',
+  './avatars/cat-watercolor.jpg'
 ];
 
 self.addEventListener('install', (event) => {
