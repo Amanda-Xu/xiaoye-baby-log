@@ -1310,9 +1310,9 @@
           <button class="supp-big-card ${done ? 'done' : ''}" data-supp-id="${escapeHtml(s.id)}" type="button">
             <div class="supp-big-top">
               <span class="supp-big-name">${escapeHtml(s.name)}</span>
-              <span class="supp-big-pill">${done ? '✅ 已喂' : '未喂 · 点我'}</span>
+              <span class="supp-big-pill">${done ? '✓ 已喂' : '待打卡'}</span>
             </div>
-            <div class="supp-big-sub">${done ? `今日 ${formatTimeHM(doneTs)} 已完成打卡` : '今日尚未打卡，喂完点一下变绿'}</div>
+            <div class="supp-big-sub">${done ? `今日 ${formatTimeHM(doneTs)} 已打卡` : '尚未打卡，喂完轻点'}</div>
           </button>
         `;
       }).join('');
